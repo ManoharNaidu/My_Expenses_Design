@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+body{margin:0;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{display:none}
+* { scrollbar-width: none; box-sizing:border-box; }
+a{color:#5B4FE0}
+a:hover{color:#4038B0}
+</style>
+</helmet>
+<div style="{{S.outer}}">
+  <div style="{{S.phone}}">
+
+    <sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}">
+      <div style="{{S.authWrap}}">
+        <div style="{{S.brandRow}}">
+          <div style="{{S.logoMark}}">₹</div>
+          <div style="{{S.brandName}}">My Expenses</div>
+        </div>
+        <div style="{{S.authTitle}}">Welcome back</div>
+        <div style="{{S.authSub}}">Log in to see where your money went.</div>
+        <div style="{{S.field}}">
+          <div style="{{S.fieldLabel}}">Email</div>
+          <input style="{{S.input}}" type="email" placeholder="you@email.com" value="{{authEmail}}" onChange="{{onAuthEmail}}"/>
+        </div>
+        <div style="{{S.field}}">
+          <div style="{{S.fieldLabel}}">Password</div>
+          <div style="{{S.pwWrap}}">
+            <input style="{{S.inputPw}}" type="{{pwType}}" placeholder="••••••••" value="{{authPassword}}" onChange="{{onAuthPassword}}"/>
+            <button style="{{S.pwToggle}}" onClick="{{toggleShowPw}}">{{v.eyeIcon}}</button>
+          </div>
+        </div>
+        <a style="{{S.linkRight}}" onClick="{{noop}}">Forgot password?</a>
+        <button style="{{S.primaryBtn}}" onClick="{{doLogin}}">Log in</button>
+        <div style="{{S.authFooter}}">New here? <a onClick="{{goSignup}}">Create account</a></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSignup}}" hint-placeholder-val="{{false}}">
+      <div style="{{S.authWrap}}">
+        <button style="{{S.backBtn}}" onClick="{{goLogin}}">{{v.backIcon}}</button>
+        <div style="{{S.authTitle}}">Create your account</div>
+        <div style="{{S.authSub}}">Takes less than a minute.</div>
+        <div style="{{S.field}}">
+          <div style="{{S.fieldLabel}}">Name</div>
+          <input style="{{S.input}}" placeholder="Priya Sharma" value="{{authName}}" onChange="{{onAuthName}}"/>
+        </div>
+        <div style="{{S.field}}">
+          <div style="{{S.fieldLabel}}">Email</div>
+          <input style="{{S.input}}" type="email" placeholder="you@email.com" value="{{authEmail}}" onChange="{{onAuthEmail}}"/>
+        </div>
+        <div style="{{S.field}}">
+          <div style="{{S.fieldLabel}}">Password</div>
+          <input style="{{S.input}}" type="password" placeholder="At least 8 characters" value="{{authPassword}}" onChange="{{onAuthPassword}}"/>
+        </div>
+        <button style="{{S.primaryBtn}}" onClick="{{goOnboarding}}">Continue</button>
+        <div style="{{S.authFooter}}">Already have an account? <a onClick="{{goLogin}}">Log in</a></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isOnboarding}}" hint-placeholder-val="{{false}}">
+      <div style="{{S.authWrap}}">
+        <div style="{{S.onbStepRow}}">
+          <div style="{{v.onbDot1}}"></div>
+          <div style="{{v.onbDot2}}"></div>
+        </div>
+        <sc-if value="{{onbStep0}}" hint-placeholder-val="{{true}}">
+          <div style="{{S.authTitle}}">What do you spend on?</div>
+          <div style="{{S.authSub}}">Pick a few to personalise your categories.</div>
+          <div style="{{S.chipGrid}}">
+            <sc-for list="{{onbCats}}" as="c" hint-placeholder-count="10">
+              <button style="{{c.chipStyle}}" onClick="{{c.onToggle}}">
+                <span style="{{c.chipIconWrap}}">{{c.icon}}</span>{{c.label}}
+              </button>
+            </sc-for>
+          </div>
+          <button style="{{S.primaryBtn}}" onClick="{{goOnbStep1}}">Next</button>
+        </sc-if>
+        <sc-if value="{{onbStep1}}" hint-placeholder-val="{{false}}">
+          <div style="{{S.authTitle}}">How do you track money?</div>
+          <div style="{{S.authSub}}">This tunes tips and defaults for you.</div>
+          <div style="{{S.personaList}}">
+            <sc-for list="{{personas}}" as="p" hint-placeholder-count="3">
+              <button style="{{p.cardStyle}}" onClick="{{p.onSelect}}">
+                <div style="{{S.personaTitle}}">{{p.title}}</div>
+                <div style="{{S.personaDesc}}">{{p.desc}}</div>
+              </button>
+            </sc-for>
+          </div>
+          <button style="{{S.primaryBtn}}" onClick="{{finishOnboarding}}">Get started</button>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isApp}}" hint-placeholder-val="{{false}}">
+      <div style="{{S.appShell}}">
+        <div style="{{S.content}}">
+
+          <sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+            <div style="{{S.homeHeader}}">
+              <div>
+                <div style="{{S.greetSub}}">{{greeting}}</div>
+                <div style="{{S.greetName}}">{{userName}}</div>
+              </div>
+              <div style="{{S.headerActions}}">
+                <button style="{{S.iconBtn}}" onClick="{{toggleDark}}">{{v.modeIcon}}</button>
+                <button style="{{S.iconBtn}}">{{v.bellIcon}}</button>
+              </div>
+            </div>
+
+            <div style="{{S.balanceCard}}">
+              <div style="{{S.balanceLabel}}">Total balance</div>
+              <div style="{{S.balanceAmount}}">{{balanceLabel}}</div>
+              <div style="{{S.balanceRow}}">
+                <div style="{{S.balanceStat}}">
+                  <span style="{{S.statIconIn}}">{{v.arrowUpIcon}}</span>
+                  <div><div style="{{S.statLabel}}">Income</div><div style="{{S.statValIn}}">{{incomeLabel}}</div></div>
+                </div>
+                <div style="{{S.balanceStat}}">
+                  <span style="{{S.statIconOut}}">{{v.arrowDownIcon}}</span>
+                  <div><div style="{{S.statLabel}}">Spent</div><div style="{{S.statValOut}}">{{expenseLabel}}</div></div>
+                </div>
+              </div>
+            </div>
+
+            <sc-if value="{{hasOverBudget}}" hint-placeholder-val="{{false}}">
+              <button style="{{S.alertBanner}}" onClick="{{goBudgets}}">
+                <span>{{overBudgetText}}</span>
+                {{v.chevronRightSm}}
+              </button>
+            </sc-if>
+
+            <div style="{{S.sectionRow}}">
+              <div style="{{S.sectionTitle}}">Spending this month</div>
+            </div>
+            <div style="{{S.breakdownCard}}">
+              <div style="{{S.donutRow}}">
+                <div style="{{S.donut}}">
+                  <div style="{{S.donutHole}}">
+                    <div style="{{S.donutHoleLabel}}">Spent</div>
+                    <div style="{{S.donutHoleVal}}">{{expenseLabel}}</div>
+                  </div>
+                </div>
+                <div style="{{S.legend}}">
+                  <sc-for list="{{catSpend}}" as="row" hint-placeholder-count="4">
+                    <div style="{{S.legendRow}}">
+                      <span style="{{row.dotStyle}}"></span>
+                      <span style="{{S.legendLabel}}">{{row.label}}</span>
+                      <span style="{{S.legendVal}}">{{row.amountLabel}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="{{S.sectionRow}}">
+              <div style="{{S.sectionTitle}}">Recent transactions</div>
+              <a style="{{S.seeAll}}" onClick="{{goTransactions}}">See all</a>
+            </div>
+            <div style="{{S.txList}}">
+              <sc-for list="{{recentTx}}" as="t" hint-placeholder-count="5">
+                <button style="{{S.txRow}}" onClick="{{t.onEdit}}">
+                  <span style="{{t.iconWrap}}">{{t.icon}}</span>
+                  <div style="{{S.txMid}}">
+                    <div style="{{S.txDesc}}">{{t.description}}</div>
+                    <div style="{{S.txMeta}}">{{t.category}} · {{t.dateLabel}}</div>
+                  </div>
+                  <div style="{{t.amountStyle}}">{{t.amountLabel}}</div>
+                </button>
+              </sc-for>
+            </div>
+
+            <div style="{{S.sectionRow}}">
+              <div style="{{S.sectionTitle}}">Debts</div>
+              <a style="{{S.seeAll}}" onClick="{{goDebts}}">See all</a>
+            </div>
+            <div style="{{S.debtStripCard}}">
+              <div style="{{S.debtStripLabel}}">You owe</div>
+              <div style="{{S.debtStripVal}}">{{totalDebtLabel}}</div>
+              <div style="{{S.debtStripSub}}">{{debtCountLabel}}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isTx}}" hint-placeholder-val="{{false}}">
+            <div style="{{S.pageHeader}}"><div style="{{S.pageTitle}}">Transactions</div></div>
+            <div style="{{S.searchRow}}">
+              <span style="{{S.searchIconWrap}}">{{v.searchIcon}}</span>
+              <input style="{{S.searchInput}}" placeholder="Search transactions" value="{{search}}" onChange="{{onSearch}}"/>
+            </div>
+            <div style="{{S.filterRow}}">
+              <sc-for list="{{txFilters}}" as="f" hint-placeholder-count="3">
+                <button style="{{f.style}}" onClick="{{f.onClick}}">{{f.label}}</button>
+              </sc-for>
+            </div>
+            <sc-for list="{{groupedTx}}" as="g" hint-placeholder-count="4">
+              <div style="{{S.dateGroupLabel}}">{{g.label}}</div>
+              <div style="{{S.txList}}">
+                <sc-for list="{{g.items}}" as="t" hint-placeholder-count="2">
+                  <button style="{{S.txRow}}" onClick="{{t.onEdit}}">
+                    <span style="{{t.iconWrap}}">{{t.icon}}</span>
+                    <div style="{{S.txMid}}">
+                      <div style="{{S.txDesc}}">{{t.description}}</div>
+                      <div style="{{S.txMeta}}">{{t.category}}<sc-if value="{{t.isSplit}}" hint-placeholder-val="{{false}}"> · Split {{t.participants}} ways</sc-if></div>
+                    </div>
+                    <div style="{{t.amountStyle}}">{{t.amountLabel}}</div>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+            <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}">
+              <div style="{{S.emptyState}}">No transactions match your search.</div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{isBudgets}}" hint-placeholder-val="{{false}}">
+            <div style="{{S.pageHeader}}"><div style="{{S.pageTitle}}">Budgets</div></div>
+            <div style="{{S.budgetSummaryCard}}">
+              <div style="{{S.balanceLabel}}">Total budget this month</div>
+              <div style="{{S.balanceAmount}}">{{totalBudgetLabel}}</div>
+              <div style="{{S.progressTrack}}"><div style="{{S.totalBudgetFill}}"></div></div>
+              <div style="{{S.budgetSummarySub}}">{{totalBudgetSub}}</div>
+            </div>
+            <sc-for list="{{budgetRows}}" as="b" hint-placeholder-count="5">
+              <div style="{{S.budgetCard}}">
+                <div style="{{S.budgetTop}}">
+                  <span style="{{b.iconWrap}}">{{b.icon}}</span>
+                  <div style="{{S.budgetTopMid}}">
+                    <div style="{{S.txDesc}}">{{b.label}}</div>
+                    <div style="{{b.subStyle}}">{{b.subLabel}}</div>
+                  </div>
+                  <input style="{{S.budgetLimitInput}}" value="{{b.limitStr}}" onChange="{{b.onChangeLimit}}"/>
+                </div>
+                <div style="{{S.progressTrack}}"><div style="{{b.fillStyle}}"></div></div>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{isDebts}}" hint-placeholder-val="{{false}}">
+            <div style="{{S.pageHeader}}"><div style="{{S.pageTitle}}">Debts</div></div>
+            <div style="{{S.budgetSummaryCard}}">
+              <div style="{{S.balanceLabel}}">Total you owe</div>
+              <div style="{{S.balanceAmount}}">{{totalDebtLabel}}</div>
+            </div>
+            <sc-for list="{{debtRows}}" as="d" hint-placeholder-count="3">
+              <div style="{{S.debtCard}}">
+                <div style="{{S.debtTop}}">
+                  <div>
+                    <div style="{{S.txDesc}}">{{d.creditor}}</div>
+                    <div style="{{S.txMeta}}">{{d.category}} · due {{d.dueLabel}}</div>
+                  </div>
+                  <div style="{{S.debtBalance}}">{{d.balanceLabel}}</div>
+                </div>
+                <div style="{{S.progressTrack}}"><div style="{{d.fillStyle}}"></div></div>
+                <div style="{{S.debtBottom}}">
+                  <span style="{{S.debtPctLabel}}">{{d.pctLabel}} paid off</span>
+                  <button style="{{S.debtRepayBtn}}" onClick="{{d.onRepay}}">Add repayment</button>
+                </div>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
+            <div style="{{S.pageHeader}}"><div style="{{S.pageTitle}}">Settings</div></div>
+            <div style="{{S.profileCard}}">
+              <div style="{{S.avatar}}">{{userInitial}}</div>
+              <div>
+                <div style="{{S.txDesc}}">{{userName}}</div>
+                <div style="{{S.txMeta}}">{{userEmail}}</div>
+              </div>
+            </div>
+
+            <div style="{{S.settingsGroupLabel}}">Preferences</div>
+            <div style="{{S.settingsCard}}">
+              <div style="{{S.settingsRow}}">
+                <span style="{{S.settingsRowIcon}}">{{v.modeIcon2}}</span>
+                <div style="{{S.settingsRowLabel}}">Dark mode</div>
+                <button style="{{v.darkToggle.track}}" onClick="{{toggleDark}}"><span style="{{v.darkToggle.knob}}"></span></button>
+              </div>
+              <div style="{{S.settingsRow}}">
+                <span style="{{S.settingsRowIcon}}">{{v.cashIconSm}}</span>
+                <div style="{{S.settingsRowLabel}}">Currency</div>
+                <div style="{{S.currencyPicker}}">
+                  <sc-for list="{{currencies}}" as="cu" hint-placeholder-count="4">
+                    <button style="{{cu.style}}" onClick="{{cu.onClick}}">{{cu.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="{{S.settingsGroupLabel}}">Security</div>
+            <div style="{{S.settingsCard}}">
+              <div style="{{S.settingsRow}}">
+                <span style="{{S.settingsRowIcon}}">{{v.lockIconSm}}</span>
+                <div style="{{S.settingsRowLabel}}">App lock</div>
+                <button style="{{v.lockToggle.track}}" onClick="{{toggleLock}}"><span style="{{v.lockToggle.knob}}"></span></button>
+              </div>
+              <sc-if value="{{appLockOn}}" hint-placeholder-val="{{false}}">
+                <div style="{{S.settingsRow}}">
+                  <span style="{{S.settingsRowIcon}}">{{v.fingerIconSm}}</span>
+                  <div style="{{S.settingsRowLabel}}">Use biometric unlock</div>
+                  <button style="{{v.bioToggle.track}}" onClick="{{toggleBio}}"><span style="{{v.bioToggle.knob}}"></span></button>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="{{S.settingsGroupLabel}}">Categories</div>
+            <div style="{{S.settingsCard}}">
+              <div style="{{S.chipGrid}}">
+                <sc-for list="{{userCategories}}" as="uc" hint-placeholder-count="6">
+                  <div style="{{uc.chipStyle}}">{{uc.label}}<span style="{{S.chipRemove}}" onClick="{{uc.onRemove}}">×</span></div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="{{S.settingsGroupLabel}}">Reports</div>
+            <div style="{{S.settingsCard}}">
+              <div style="{{S.settingsRow}}">
+                <span style="{{S.settingsRowIcon}}">{{v.mailIconSm}}</span>
+                <div style="{{S.settingsRowLabel}}">Weekly digest email</div>
+                <button style="{{v.digestToggle.track}}" onClick="{{toggleDigest}}"><span style="{{v.digestToggle.knob}}"></span></button>
+              </div>
+              <sc-if value="{{digestOn}}" hint-placeholder-val="{{true}}">
+                <div style="{{S.digestSub}}">Every Monday at 6:00 PM, sent to {{userEmail}}</div>
+              </sc-if>
+            </div>
+
+            <div style="{{S.settingsGroupLabel}}">Data</div>
+            <div style="{{S.settingsCard}}">
+              <button style="{{S.settingsRow}}" onClick="{{openImport}}">
+                <span style="{{S.settingsRowIcon}}">{{v.uploadIconSm}}</span>
+                <div style="{{S.settingsRowLabel}}">Import bank statement (PDF)</div>
+                {{v.chevronRightSm2}}
+              </button>
+            </div>
+
+            <button style="{{S.logoutBtn}}" onClick="{{goLogin}}">{{v.logoutIcon}} Log out</button>
+          </sc-if>
+
+        </div>
+
+        <div style="{{S.tabbar}}">
+          <button style="{{S.tabBtn}}" onClick="{{goHome}}"><span style="{{v.navHomeIcon.wrap}}">{{v.navHomeIcon.el}}</span><span style="{{v.navHomeIcon.labelStyle}}">Home</span></button>
+          <button style="{{S.tabBtn}}" onClick="{{goTransactions}}"><span style="{{v.navTxIcon.wrap}}">{{v.navTxIcon.el}}</span><span style="{{v.navTxIcon.labelStyle}}">Activity</span></button>
+          <button style="{{S.fabBtn}}" onClick="{{openAddNew}}">{{v.plusIcon}}</button>
+          <button style="{{S.tabBtn}}" onClick="{{goBudgets}}"><span style="{{v.navBudgetIcon.wrap}}">{{v.navBudgetIcon.el}}</span><span style="{{v.navBudgetIcon.labelStyle}}">Budgets</span></button>
+          <button style="{{S.tabBtn}}" onClick="{{goSettings}}"><span style="{{v.navSettingsIcon.wrap}}">{{v.navSettingsIcon.el}}</span><span style="{{v.navSettingsIcon.labelStyle}}">More</span></button>
+        </div>
+
+        <sc-if value="{{showAdd}}" hint-placeholder-val="{{false}}">
+          <div style="{{S.sheetOverlay}}">
+            <div style="{{S.sheet}}">
+              <div style="{{S.sheetHeader}}">
+                <button style="{{S.iconBtn}}" onClick="{{closeAdd}}">{{v.closeIcon}}</button>
+                <div style="{{S.sheetTitle}}">{{addSheetTitle}}</div>
+                <sc-if value="{{editingId}}" hint-placeholder-val="{{false}}">
+                  <button style="{{S.iconBtn}}" onClick="{{deleteEditing}}">{{v.trashIcon}}</button>
+                </sc-if>
+                <sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}"><span style="width:40px"></span></sc-if>
+              </div>
+              <div style="{{S.sheetScroll}}">
+                <div style="{{S.typeToggleRow}}">
+                  <button style="{{v.expenseTypeStyle}}" onClick="{{setTypeExpense}}">Expense</button>
+                  <button style="{{v.incomeTypeStyle}}" onClick="{{setTypeIncome}}">Income</button>
+                </div>
+                <div style="{{S.amountRow}}">
+                  <span style="{{S.amountCurrency}}">₹</span>
+                  <input style="{{S.amountInput}}" inputMode="decimal" placeholder="0" value="{{form.amount}}" onChange="{{onAmount}}"/>
+                </div>
+                <div style="{{S.field}}">
+                  <div style="{{S.fieldLabel}}">Description</div>
+                  <input style="{{S.input}}" placeholder="What was it for?" value="{{form.description}}" onChange="{{onDescription}}"/>
+                </div>
+                <div style="{{S.field}}">
+                  <div style="{{S.fieldLabel}}">Category</div>
+                  <div style="{{S.catPickGrid}}">
+                    <sc-for list="{{categoryPicks}}" as="c" hint-placeholder-count="10">
+                      <button style="{{c.pickStyle}}" onClick="{{c.onPick}}">
+                        <span style="{{c.iconWrap}}">{{c.icon}}</span>
+                        <span style="{{S.catPickLabel}}">{{c.label}}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="{{S.field}}">
+                  <div style="{{S.fieldLabel}}">Date</div>
+                  <input style="{{S.input}}" type="date" value="{{form.date}}" onChange="{{onDate}}"/>
+                </div>
+                <div style="{{S.toggleRow}}">
+                  <span style="{{S.settingsRowIcon}}">{{v.repeatIconSm}}</span>
+                  <div style="{{S.settingsRowLabel}}">Repeats monthly</div>
+                  <button style="{{v.repeatToggle.track}}" onClick="{{toggleRepeat}}"><span style="{{v.repeatToggle.knob}}"></span></button>
+                </div>
+                <div style="{{S.toggleRow}}">
+                  <span style="{{S.settingsRowIcon}}">{{v.usersIconSm}}</span>
+                  <div style="{{S.settingsRowLabel}}">Split with others</div>
+                  <button style="{{v.splitToggle.track}}" onClick="{{toggleSplit}}"><span style="{{v.splitToggle.knob}}"></span></button>
+                </div>
+                <sc-if value="{{form.split}}" hint-placeholder-val="{{false}}">
+                  <div style="{{S.splitRow}}">
+                    <div style="{{S.field}}">
+                      <div style="{{S.fieldLabel}}">People sharing</div>
+                      <input style="{{S.input}}" type="number" min="2" value="{{form.participants}}" onChange="{{onParticipants}}"/>
+                    </div>
+                    <div style="{{S.splitPerPerson}}">{{splitPerPersonLabel}} each</div>
+                  </div>
+                </sc-if>
+              </div>
+              <button style="{{S.primaryBtn}}" onClick="{{saveTransaction}}">{{saveBtnLabel}}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{repayFor}}" hint-placeholder-val="{{false}}">
+          <div style="{{S.sheetOverlay}}">
+            <div style="{{S.smallSheet}}">
+              <div style="{{S.sheetHeader}}">
+                <button style="{{S.iconBtn}}" onClick="{{closeRepay}}">{{v.closeIcon}}</button>
+                <div style="{{S.sheetTitle}}">Add repayment</div>
+                <span style="width:40px"></span>
+              </div>
+              <div style="{{S.sheetScrollSmall}}">
+                <div style="{{S.txMeta}}">{{repayForLabel}}</div>
+                <div style="{{S.amountRow}}">
+                  <span style="{{S.amountCurrency}}">₹</span>
+                  <input style="{{S.amountInput}}" inputMode="decimal" placeholder="0" value="{{repayAmount}}" onChange="{{onRepayAmount}}"/>
+                </div>
+              </div>
+              <button style="{{S.primaryBtn}}" onClick="{{submitRepay}}">Confirm repayment</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showImport}}" hint-placeholder-val="{{false}}">
+          <div style="{{S.sheetOverlay}}">
+            <div style="{{S.sheet}}">
+              <div style="{{S.sheetHeader}}">
+                <button style="{{S.iconBtn}}" onClick="{{closeImport}}">{{v.closeIcon}}</button>
+                <div style="{{S.sheetTitle}}">Import statement</div>
+                <span style="width:40px"></span>
+              </div>
+              <div style="{{S.sheetScroll}}">
+                <sc-if value="{{importIdle}}" hint-placeholder-val="{{true}}">
+                  <div style="{{S.dropzone}}" onClick="{{startUpload}}">
+                    {{v.uploadIcon}}
+                    <div style="{{S.dropzoneTitle}}">Choose a bank statement PDF</div>
+                    <div style="{{S.dropzoneSub}}">We'll read it and suggest categories automatically.</div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{importUploading}}" hint-placeholder-val="{{false}}">
+                  <div style="{{S.loadingWrap}}">
+                    <div style="{{S.spinner}}"></div>
+                    <div style="{{S.dropzoneTitle}}">Reading statement.pdf…</div>
+                    <div style="{{S.dropzoneSub}}">Matching transactions to categories</div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{importReview}}" hint-placeholder-val="{{false}}">
+                  <div style="{{S.dropzoneSub}}">{{stagedCountLabel}} found — review before adding.</div>
+                  <sc-for list="{{stagedRows}}" as="s" hint-placeholder-count="4">
+                    <button style="{{s.rowStyle}}" onClick="{{s.onToggle}}">
+                      <span style="{{s.checkStyle}}">{{s.checkMark}}</span>
+                      <div style="{{S.txMid}}">
+                        <div style="{{S.txDesc}}">{{s.description}}</div>
+                        <div style="{{S.txMeta}}">{{s.category}} · {{s.dateLabel}}</div>
+                      </div>
+                      <div style="{{S.txAmountOut}}">{{s.amountLabel}}</div>
+                    </button>
+                  </sc-for>
+                </sc-if>
+                <sc-if value="{{importDone}}" hint-placeholder-val="{{false}}">
+                  <div style="{{S.loadingWrap}}">
+                    {{v.checkBig}}
+                    <div style="{{S.dropzoneTitle}}">Imported!</div>
+                    <div style="{{S.dropzoneSub}}">{{importedCountLabel}} added to your transactions.</div>
+                  </div>
+                </sc-if>
+              </div>
+              <sc-if value="{{importReview}}" hint-placeholder-val="{{false}}">
+                <button style="{{S.primaryBtn}}" onClick="{{confirmImport}}">{{confirmImportLabel}}</button>
+              </sc-if>
+              <sc-if value="{{importDone}}" hint-placeholder-val="{{false}}">
+                <button style="{{S.primaryBtn}}" onClick="{{closeImport}}">Done</button>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+          <div style="{{S.toast}}">{{toast}}</div>
+        </sc-if>
+
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const CATS = [
+  {key:'groceries', label:'Groceries', color:'#3E9B6D'},
+  {key:'rent', label:'Rent', color:'#5B4FE0'},
+  {key:'salary', label:'Salary', color:'#2FAE66'},
+  {key:'subscriptions', label:'Subscriptions', color:'#C24E93'},
+  {key:'transport', label:'Transport', color:'#3B8FC4'},
+  {key:'dining', label:'Dining', color:'#E0A62E'},
+  {key:'shopping', label:'Shopping', color:'#D9534F'},
+  {key:'utilities', label:'Utilities', color:'#C79A1E'},
+  {key:'entertainment', label:'Entertainment', color:'#8B5FBF'},
+  {key:'health', label:'Health', color:'#E0554F'},
+  {key:'travel', label:'Travel', color:'#2FA9A0'},
+  {key:'other', label:'Other', color:'#8A8798'},
+];
+const CATS_BY_KEY = Object.fromEntries(CATS.map(c=>[c.key,c]));
+
+class Component extends DCLogic {
+  state = {
+    screen: 'login', authEmail:'', authPassword:'', authName:'', showPw:false,
+    onbStep:0, onbSelected:{groceries:true,rent:true,salary:true,dining:true,transport:true,shopping:false,subscriptions:false,utilities:false,entertainment:false,health:false,travel:false,other:false},
+    persona:'everyday',
+    dark:false, tab:'home', search:'', txFilter:'all',
+    userName:'Priya Sharma', userEmail:'priya.sharma@gmail.com', currency:'INR',
+    appLockOn:false, bioOn:false, digestOn:true,
+    userCategories: CATS.map(c=>c.key),
+    showAdd:false, editingId:null,
+    form:{amount:'',description:'',category:'groceries',date:'2026-08-16',type:'expense',repeat:false,split:false,participants:2},
+    repayFor:null, repayAmount:'',
+    showImport:false, importStep:'idle', stagedRows:null,
+    toast:null,
+    transactions: [
+      {id:'t1', date:'2026-08-15', description:'August Salary', category:'salary', type:'income', amount:85000},
+      {id:'t2', date:'2026-08-14', description:'Rent - August', category:'rent', type:'expense', amount:18000},
+      {id:'t3', date:'2026-08-14', description:'BigBasket order', category:'groceries', type:'expense', amount:2340},
+      {id:'t4', date:'2026-08-13', description:'Pizza night', category:'dining', type:'expense', amount:650},
+      {id:'t5', date:'2026-08-12', description:'Uber rides', category:'transport', type:'expense', amount:420},
+      {id:'t6', date:'2026-08-11', description:'Netflix', category:'subscriptions', type:'expense', amount:499},
+      {id:'t7', date:'2026-08-10', description:'Myntra - shoes', category:'shopping', type:'expense', amount:3200},
+      {id:'t8', date:'2026-08-09', description:'Electricity bill', category:'utilities', type:'expense', amount:1800},
+      {id:'t9', date:'2026-08-08', description:'Local market', category:'groceries', type:'expense', amount:1560},
+      {id:'t10', date:'2026-08-07', description:'Movie tickets', category:'entertainment', type:'expense', amount:800},
+      {id:'t11', date:'2026-08-06', description:'Goa Trip - Hotel', category:'travel', type:'expense', amount:9000, split:true, participants:3},
+      {id:'t12', date:'2026-08-05', description:'Pharmacy', category:'health', type:'expense', amount:1200},
+      {id:'t13', date:'2026-08-03', description:'Team dinner', category:'dining', type:'expense', amount:2550},
+      {id:'t14', date:'2026-08-01', description:'Metro card recharge', category:'transport', type:'expense', amount:300},
+    ],
+    budgets: {groceries:10000, dining:4000, shopping:3000, transport:1500, utilities:2000, entertainment:1500},
+    debts: [
+      {id:'d1', creditor:'HDFC Credit Card', category:'Credit Card', total:45000, balance:28000, due:'2026-09-05'},
+      {id:'d2', creditor:'Personal Loan - Priya', category:'Personal', total:20000, balance:20000, due:'2026-12-01'},
+      {id:'d3', creditor:'Laptop EMI', category:'EMI', total:60000, balance:15000, due:'2026-08-28'},
+    ],
+  };
+
+  icon(name, size=20, color='currentColor', sw=1.8){
+    const p = (attrs)=>React.createElement('path', {stroke:color, strokeWidth:sw, fill:'none', strokeLinecap:'round', strokeLinejoin:'round', ...attrs});
+    const ln = (x1,y1,x2,y2)=>React.createElement('line',{x1,y1,x2,y2,stroke:color,strokeWidth:sw,strokeLinecap:'round'});
+    const ci = (cx,cy,r,fill)=>React.createElement('circle',{cx,cy,r,stroke:fill?'none':color,strokeWidth:sw,fill:fill||'none'});
+    const pl = (points)=>React.createElement('polyline',{points,stroke:color,strokeWidth:sw,fill:'none',strokeLinecap:'round',strokeLinejoin:'round'});
+    const rc = (x,y,w,h,rx=2)=>React.createElement('rect',{x,y,width:w,height:h,rx,stroke:color,strokeWidth:sw,fill:'none'});
+    let kids = [];
+    switch(name){
+      case 'home': kids=[pl('3 11 12 3 21 11'), p({d:'M5 10 L5 21 L19 21 L19 10'})]; break;
+      case 'list': kids=[ln(4,6,20,6), ln(4,12,20,12), ln(4,18,20,18)]; break;
+      case 'piggy': kids=[rc(2,9,16,8,5), ln(15,7,15,5), ci(6,13,0.7,color), ln(4,17,4,19), ln(14,17,14,19)]; break;
+      case 'card': kids=[rc(2,5,20,14,2), ln(2,10,22,10), ln(5,15,9,15)]; break;
+      case 'sliders': kids=[ln(6,4,6,20), ci(6,9,2), ln(12,4,12,20), ci(12,15,2), ln(18,4,18,20), ci(18,7,2)]; break;
+      case 'plus': kids=[ln(12,5,12,19), ln(5,12,19,12)]; break;
+      case 'chevronLeft': kids=[pl('15 18 9 12 15 6')]; break;
+      case 'chevronRight': kids=[pl('9 18 15 12 9 6')]; break;
+      case 'close': kids=[ln(6,6,18,18), ln(18,6,6,18)]; break;
+      case 'search': kids=[ci(10,10,6), ln(15,15,20,20)]; break;
+      case 'calendar': kids=[rc(3,5,18,16,2), ln(3,10,21,10), ln(8,3,8,7), ln(16,3,16,7)]; break;
+      case 'edit': kids=[p({d:'M4 20 L4 16 L15 5 L19 9 L8 20 Z'})]; break;
+      case 'trash': kids=[rc(6,8,12,12,1), ln(4,8,20,8), ln(9,5,15,5), ln(10,12,10,16), ln(14,12,14,16)]; break;
+      case 'check': kids=[pl('5 13 10 18 19 6')]; break;
+      case 'sun': { kids=[ci(12,12,4)]; for(let i=0;i<8;i++){const a=i*Math.PI/4; const x1=12+Math.cos(a)*7,y1=12+Math.sin(a)*7,x2=12+Math.cos(a)*9.5,y2=12+Math.sin(a)*9.5; kids.push(ln(x1,y1,x2,y2));} break; }
+      case 'moon': kids=[React.createElement('path',{d:'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z', fill:color, stroke:'none'})]; break;
+      case 'bell': kids=[p({d:'M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z'}), p({d:'M10 18a2 2 0 0 0 4 0'})]; break;
+      case 'eye': kids=[p({d:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z'}), ci(12,12,2.5)]; break;
+      case 'eyeOff': kids=[p({d:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z'}), ci(12,12,2.5), ln(3,3,21,21)]; break;
+      case 'upload': kids=[ln(12,4,12,15), pl('7 9 12 4 17 9'), p({d:'M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3'})]; break;
+      case 'users': kids=[ci(8,9,3), p({d:'M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6'}), ci(17,8,2.6), p({d:'M14.5 14.2c2.7.4 4.5 2.7 4.5 5.8'})]; break;
+      case 'fingerprint': kids=[ci(12,12,3), ci(12,12,6), React.createElement('circle',{cx:12,cy:12,r:9,stroke:color,strokeWidth:sw,fill:'none',strokeDasharray:'34 12'})]; break;
+      case 'mail': kids=[rc(3,5,18,14,2), pl('3 7 12 13 21 7')]; break;
+      case 'lock': kids=[rc(5,11,14,9,2), p({d:'M8 11V7a4 4 0 0 1 8 0v4'})]; break;
+      case 'logout': kids=[p({d:'M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4'}), ln(16,17,21,12), ln(21,12,16,7), ln(21,12,9,12)]; break;
+      case 'arrowUpRight': kids=[ln(7,17,17,7), pl('7 7 17 7 17 17')]; break;
+      case 'arrowDownRight': kids=[ln(7,7,17,17), pl('17 7 17 17 7 17')]; break;
+      case 'cart': kids=[ci(9,20,1.2,color), ci(17,20,1.2,color), p({d:'M3 4h2l2.4 12.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6'})]; break;
+      case 'cash': kids=[rc(2,6,20,12,2), ci(12,12,3)]; break;
+      case 'repeat': kids=[pl('17 1 21 5 17 9'), p({d:'M3 11V9a4 4 0 0 1 4-4h14'}), pl('7 23 3 19 7 15'), p({d:'M21 13v2a4 4 0 0 1-4 4H3'})]; break;
+      case 'car': kids=[p({d:'M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5'}), rc(2,13,20,5,1), ci(7,18,1.5), ci(17,18,1.5)]; break;
+      case 'utensils': kids=[ln(6,3,6,21), ln(4,3,4,9), ln(8,3,8,9), p({d:'M4 9a2 2 0 0 0 4 0'}), p({d:'M18 3c-2 0-3 2-3 5s1 4 3 4v9'})]; break;
+      case 'bag': kids=[p({d:'M6 8h12l1 12H5Z'}), p({d:'M9 8a3 3 0 0 1 6 0'})]; break;
+      case 'bolt': kids=[React.createElement('polygon',{points:'13 2 4 14 11 14 9 22 20 9 13 9', stroke:color, strokeWidth:sw, fill:'none', strokeLinejoin:'round'})]; break;
+      case 'film': kids=[rc(3,4,18,16,2), ln(8,4,8,20), ln(16,4,16,20)]; break;
+      case 'heart': kids=[p({d:'M12 21s-7-4.5-9.5-9C1 8 3 4 7 4c2 0 4 1.5 5 3 1-1.5 3-3 5-3 4 0 6 4 4.5 8-2.5 4.5-9.5 9-9.5 9Z'})]; break;
+      case 'plane': kids=[p({d:'M2 16l7-2 4-8 2 .5-2.5 8L20 12l1 2-6.5 3.5.5 5-2-1-1-4-6 2.5Z'})]; break;
+      case 'dot': kids=[ci(12,12,3)]; break;
+      default: kids=[ci(12,12,8)];
+    }
+    return React.createElement('svg',{width:size,height:size,viewBox:'0 0 24 24'}, kids);
+  }
+  catIconName(key){
+    return {groceries:'cart',rent:'home',salary:'cash',subscriptions:'repeat',transport:'car',dining:'utensils',shopping:'bag',utilities:'bolt',entertainment:'film',health:'heart',travel:'plane',other:'dot'}[key]||'dot';
+  }
+  iconBadge(key, size=38){
+    const cat = CATS_BY_KEY[key] || CATS_BY_KEY.other;
+    return {
+      wrap:{width:size+'px', height:size+'px', borderRadius:'12px', background:cat.color+'20', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0},
+      el: this.icon(this.catIconName(key), Math.round(size*0.5), cat.color)
+    };
+  }
+  fmt(n){ const v = Math.round(n); return '₹'+Math.abs(v).toLocaleString('en-IN'); }
+  fmtDateShort(d){ const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-IN',{day:'numeric', month:'short'}); }
+  fmtDateGroup(d){ const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'short'}); }
+
+  setForm(field,val){ this.setState(s=>({form:{...s.form, [field]:val}})); }
+  toggleStyles(dark, on){
+    const trackOn = '#5B4FE0', trackOff = dark?'#3A3550':'#DEDBEF';
+    return {
+      track:{width:'44px',height:'26px',borderRadius:'13px',background:on?trackOn:trackOff,border:'none',position:'relative',cursor:'pointer',padding:0,transition:'background .15s',flexShrink:0},
+      knob:{position:'absolute',top:'3px',left:on?'21px':'3px',width:'20px',height:'20px',borderRadius:'50%',background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,.25)',transition:'left .15s'}
+    };
+  }
+
+  componentDidMount(){}
+
+  renderVals(){
+    const s = this.state;
+    const dark = s.dark;
+    const bg = dark?'#15131E':'#F5F4FB', surface = dark?'#211E2D':'#FFFFFF', surfaceAlt = dark?'#2A2638':'#F0EEFA';
+    const ink = dark?'#F2F0FA':'#1E1B2E', sub = dark?'#A79FC4':'#726C8C', border = dark?'rgba(255,255,255,0.08)':'rgba(30,27,46,0.08)';
+    const primary = '#5B4FE0', primarySoft = dark?'rgba(138,127,240,0.22)':'rgba(91,79,224,0.10)';
+    const accent = '#E0A62E', success = '#2E9E6B', danger = '#D9534F';
+    const headFont = "'Manrope', sans-serif", bodyFont = "'Source Sans 3', sans-serif";
+
+    const S = {
+      outer:{minHeight:'100vh', background:dark?'#0B0A11':'#EDEAE3', display:'flex', alignItems:'center', justifyContent:'center', padding:'32px 12px', fontFamily:bodyFont},
+      phone:{width:'402px', height:'860px', maxHeight:'92vh', background:bg, borderRadius:'28px', overflow:'hidden', position:'relative', boxShadow:'0 30px 60px -20px rgba(0,0,0,0.35)', color:ink},
+      authWrap:{padding:'44px 26px 26px', height:'100%', overflowY:'auto', position:'relative'},
+      brandRow:{display:'flex', alignItems:'center', gap:'10px', marginBottom:'40px'},
+      logoMark:{width:'36px',height:'36px',borderRadius:'10px',background:primary,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:headFont,fontWeight:700,fontSize:'18px'},
+      brandName:{fontFamily:headFont,fontWeight:700,fontSize:'17px',color:ink},
+      authTitle:{fontFamily:headFont,fontWeight:700,fontSize:'26px',color:ink,marginBottom:'6px'},
+      authSub:{fontSize:'15px',color:sub,marginBottom:'28px'},
+      field:{marginBottom:'18px'},
+      fieldLabel:{fontSize:'13px',fontWeight:600,color:sub,marginBottom:'6px'},
+      input:{width:'100%',padding:'13px 14px',borderRadius:'12px',border:'1px solid '+border,background:surfaceAlt,color:ink,fontSize:'15px',fontFamily:bodyFont,outline:'none'},
+      pwWrap:{position:'relative'},
+      inputPw:{width:'100%',padding:'13px 44px 13px 14px',borderRadius:'12px',border:'1px solid '+border,background:surfaceAlt,color:ink,fontSize:'15px',fontFamily:bodyFont,outline:'none',boxSizing:'border-box'},
+      pwToggle:{position:'absolute',right:'10px',top:'50%',transform:'translateY(-50%)',background:'none',border:'none',color:sub,cursor:'pointer',display:'flex'},
+      linkRight:{display:'block',textAlign:'right',fontSize:'13px',color:primary,marginBottom:'24px',cursor:'pointer'},
+      primaryBtn:{width:'100%',padding:'15px',borderRadius:'14px',border:'none',background:primary,color:'#fff',fontFamily:headFont,fontWeight:700,fontSize:'16px',cursor:'pointer',marginTop:'6px'},
+      authFooter:{textAlign:'center',fontSize:'14px',color:sub,marginTop:'20px'},
+      backBtn:{background:'none',border:'none',color:ink,cursor:'pointer',marginBottom:'18px',padding:0},
+      onbStepRow:{display:'flex',gap:'6px',marginBottom:'28px'},
+      chipGrid:{display:'flex',flexWrap:'wrap',gap:'10px',marginBottom:'28px'},
+      personaList:{display:'flex',flexDirection:'column',gap:'12px',marginBottom:'24px'},
+      personaTitle:{fontFamily:headFont,fontWeight:700,fontSize:'15px',color:ink,marginBottom:'4px'},
+      personaDesc:{fontSize:'13px',color:sub},
+      appShell:{height:'100%',display:'flex',flexDirection:'column'},
+      content:{flex:1,overflowY:'auto',padding:'20px 20px 100px'},
+      homeHeader:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'20px'},
+      greetSub:{fontSize:'13px',color:sub},
+      greetName:{fontFamily:headFont,fontWeight:700,fontSize:'21px',color:ink},
+      headerActions:{display:'flex',gap:'8px'},
+      iconBtn:{width:'38px',height:'38px',borderRadius:'11px',border:'none',background:surfaceAlt,color:ink,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'},
+      balanceCard:{background:primary,borderRadius:'20px',padding:'22px',color:'#fff',marginBottom:'16px'},
+      balanceLabel:{fontSize:'13px',opacity:0.85,marginBottom:'6px'},
+      balanceAmount:{fontFamily:headFont,fontWeight:800,fontSize:'32px',marginBottom:'18px'},
+      balanceRow:{display:'flex',gap:'22px'},
+      balanceStat:{display:'flex',alignItems:'center',gap:'8px'},
+      statIconIn:{width:'26px',height:'26px',borderRadius:'50%',background:'rgba(255,255,255,0.18)',display:'flex',alignItems:'center',justifyContent:'center',color:'#B9F0D2'},
+      statIconOut:{width:'26px',height:'26px',borderRadius:'50%',background:'rgba(255,255,255,0.18)',display:'flex',alignItems:'center',justifyContent:'center',color:'#F5C9C7'},
+      statLabel:{fontSize:'11px',opacity:0.8},
+      statValIn:{fontFamily:headFont,fontWeight:700,fontSize:'14px'},
+      statValOut:{fontFamily:headFont,fontWeight:700,fontSize:'14px'},
+      alertBanner:{width:'100%',display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 14px',borderRadius:'12px',background:danger+'18',border:'none',color:danger,fontSize:'13px',fontWeight:600,cursor:'pointer',marginBottom:'16px',fontFamily:bodyFont},
+      sectionRow:{display:'flex',justifyContent:'space-between',alignItems:'baseline',margin:'22px 0 12px'},
+      sectionTitle:{fontFamily:headFont,fontWeight:700,fontSize:'16px',color:ink},
+      seeAll:{fontSize:'13px',color:primary,cursor:'pointer',fontWeight:600},
+      breakdownCard:{background:surface,borderRadius:'18px',padding:'18px',border:'1px solid '+border},
+      donutRow:{display:'flex',alignItems:'center',gap:'18px'},
+      donut:{width:'96px',height:'96px',borderRadius:'50%',background:this._donutGradient(s), flexShrink:0, display:'flex',alignItems:'center',justifyContent:'center'},
+      donutHole:{width:'62px',height:'62px',borderRadius:'50%',background:surface,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'},
+      donutHoleLabel:{fontSize:'9px',color:sub},
+      donutHoleVal:{fontFamily:headFont,fontWeight:700,fontSize:'12px',color:ink},
+      legend:{flex:1,display:'flex',flexDirection:'column',gap:'8px'},
+      legendRow:{display:'flex',alignItems:'center',gap:'8px'},
+      legendLabel:{fontSize:'13px',color:ink,flex:1},
+      legendVal:{fontSize:'13px',color:sub,fontWeight:600},
+      txList:{display:'flex',flexDirection:'column',gap:'4px'},
+      txRow:{width:'100%',display:'flex',alignItems:'center',gap:'12px',padding:'10px 8px',borderRadius:'14px',border:'none',background:'transparent',cursor:'pointer',textAlign:'left',fontFamily:bodyFont},
+      txMid:{flex:1,minWidth:0},
+      txDesc:{fontSize:'14.5px',fontWeight:600,color:ink,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'},
+      txMeta:{fontSize:'12.5px',color:sub,marginTop:'2px'},
+      txAmountOut:{fontFamily:headFont,fontWeight:700,fontSize:'14px',color:danger,flexShrink:0},
+      debtStripCard:{background:surface,borderRadius:'18px',padding:'18px',border:'1px solid '+border},
+      debtStripLabel:{fontSize:'13px',color:sub,marginBottom:'4px'},
+      debtStripVal:{fontFamily:headFont,fontWeight:800,fontSize:'22px',color:ink},
+      debtStripSub:{fontSize:'12.5px',color:sub,marginTop:'4px'},
+      pageHeader:{marginBottom:'16px'},
+      pageTitle:{fontFamily:headFont,fontWeight:800,fontSize:'24px',color:ink},
+      searchRow:{display:'flex',alignItems:'center',gap:'8px',background:surfaceAlt,borderRadius:'12px',padding:'10px 14px',marginBottom:'12px'},
+      searchIconWrap:{color:sub,display:'flex'},
+      searchInput:{border:'none',background:'transparent',outline:'none',fontSize:'14px',color:ink,flex:1,fontFamily:bodyFont},
+      filterRow:{display:'flex',gap:'8px',marginBottom:'18px'},
+      dateGroupLabel:{fontSize:'12px',fontWeight:700,color:sub,textTransform:'uppercase',letterSpacing:'0.04em',margin:'16px 0 6px'},
+      emptyState:{textAlign:'center',color:sub,fontSize:'14px',padding:'40px 0'},
+      budgetSummaryCard:{background:surface,borderRadius:'18px',padding:'18px',border:'1px solid '+border,marginBottom:'18px'},
+      progressTrack:{width:'100%',height:'8px',borderRadius:'4px',background:surfaceAlt,marginTop:'10px',overflow:'hidden'},
+      totalBudgetFill:{height:'100%',borderRadius:'4px',background:primary,width:this._totalBudgetPct(s)+'%'},
+      budgetSummarySub:{fontSize:'12.5px',color:sub,marginTop:'8px'},
+      budgetCard:{background:surface,borderRadius:'16px',padding:'14px',border:'1px solid '+border,marginBottom:'10px'},
+      budgetTop:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'2px'},
+      budgetTopMid:{flex:1,minWidth:0},
+      budgetLimitInput:{width:'76px',textAlign:'right',border:'1px solid '+border,borderRadius:'8px',padding:'6px 8px',background:surfaceAlt,color:ink,fontSize:'13px',fontFamily:bodyFont,outline:'none'},
+      debtCard:{background:surface,borderRadius:'16px',padding:'16px',border:'1px solid '+border,marginBottom:'12px'},
+      debtTop:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'},
+      debtBalance:{fontFamily:headFont,fontWeight:700,fontSize:'15px',color:ink},
+      debtBottom:{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:'10px'},
+      debtPctLabel:{fontSize:'12px',color:sub},
+      debtRepayBtn:{border:'none',background:primarySoft,color:primary,fontSize:'12.5px',fontWeight:700,padding:'8px 12px',borderRadius:'10px',cursor:'pointer',fontFamily:bodyFont},
+      profileCard:{display:'flex',alignItems:'center',gap:'12px',background:surface,borderRadius:'16px',padding:'16px',border:'1px solid '+border,marginBottom:'22px'},
+      avatar:{width:'46px',height:'46px',borderRadius:'50%',background:primary,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:headFont,fontWeight:700,fontSize:'17px',flexShrink:0},
+      settingsGroupLabel:{fontSize:'12px',fontWeight:700,color:sub,textTransform:'uppercase',letterSpacing:'0.04em',margin:'0 0 8px'},
+      settingsCard:{background:surface,borderRadius:'16px',border:'1px solid '+border,marginBottom:'20px',overflow:'hidden'},
+      settingsRow:{width:'100%',display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',border:'none',background:'transparent',cursor:'pointer',textAlign:'left',fontFamily:bodyFont,borderBottom:'1px solid '+border},
+      settingsRowIcon:{color:sub,display:'flex',flexShrink:0},
+      settingsRowLabel:{fontSize:'14.5px',color:ink,flex:1},
+      currencyPicker:{display:'flex',gap:'4px'},
+      chipRemove:{marginLeft:'6px',color:sub,cursor:'pointer',fontWeight:700},
+      digestSub:{fontSize:'12.5px',color:sub,padding:'0 16px 14px'},
+      logoutBtn:{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',padding:'14px',borderRadius:'14px',border:'1px solid '+border,background:'transparent',color:danger,fontFamily:headFont,fontWeight:700,fontSize:'15px',cursor:'pointer',marginBottom:'20px'},
+      tabbar:{display:'flex',alignItems:'center',justifyContent:'space-around',padding:'10px 8px 16px',background:surface,borderTop:'1px solid '+border,position:'relative'},
+      tabBtn:{background:'none',border:'none',display:'flex',flexDirection:'column',alignItems:'center',gap:'3px',cursor:'pointer',padding:'4px 8px',fontFamily:bodyFont},
+      fabBtn:{width:'52px',height:'52px',borderRadius:'50%',background:primary,color:'#fff',border:'none',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',marginTop:'-30px',boxShadow:'0 10px 20px -6px '+primary+'99'},
+      sheetOverlay:{position:'absolute',inset:0,background:'rgba(0,0,0,0.4)',display:'flex',alignItems:'flex-end',zIndex:20,animation:'fadeIn .15s'},
+      sheet:{width:'100%',maxHeight:'90%',background:bg,borderTopLeftRadius:'24px',borderTopRightRadius:'24px',display:'flex',flexDirection:'column',animation:'slideUp .2s ease-out'},
+      smallSheet:{width:'100%',background:bg,borderTopLeftRadius:'24px',borderTopRightRadius:'24px',display:'flex',flexDirection:'column',animation:'slideUp .2s ease-out'},
+      sheetHeader:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 16px 8px'},
+      sheetTitle:{fontFamily:headFont,fontWeight:700,fontSize:'16px',color:ink},
+      sheetScroll:{overflowY:'auto',padding:'8px 20px 20px',flex:1},
+      sheetScrollSmall:{padding:'8px 20px 20px'},
+      typeToggleRow:{display:'flex',gap:'8px',marginBottom:'20px'},
+      amountRow:{display:'flex',alignItems:'baseline',justifyContent:'center',gap:'6px',marginBottom:'22px'},
+      amountCurrency:{fontFamily:headFont,fontWeight:700,fontSize:'26px',color:sub},
+      amountInput:{border:'none',background:'transparent',outline:'none',fontFamily:headFont,fontWeight:800,fontSize:'40px',color:ink,width:'200px',textAlign:'center',fontFamily2:headFont},
+      catPickGrid:{display:'grid',gridTemplateColumns:'repeat(4, 1fr)',gap:'10px'},
+      catPickLabel:{fontSize:'10.5px',color:ink,marginTop:'4px',textAlign:'center'},
+      toggleRow:{display:'flex',alignItems:'center',gap:'12px',padding:'10px 0'},
+      splitRow:{display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:'12px'},
+      splitPerPerson:{fontSize:'13px',color:sub,marginBottom:'18px'},
+      dropzone:{border:'1.5px dashed '+border,borderRadius:'16px',padding:'40px 20px',display:'flex',flexDirection:'column',alignItems:'center',gap:'10px',color:primary,cursor:'pointer',textAlign:'center'},
+      dropzoneTitle:{fontFamily:headFont,fontWeight:700,fontSize:'15px',color:ink},
+      dropzoneSub:{fontSize:'13px',color:sub,textAlign:'center',marginBottom:'12px'},
+      loadingWrap:{display:'flex',flexDirection:'column',alignItems:'center',gap:'10px',padding:'40px 20px'},
+      spinner:{width:'34px',height:'34px',borderRadius:'50%',border:'3px solid '+surfaceAlt,borderTopColor:primary,animation:'spin .8s linear infinite'},
+      toast:{position:'absolute',bottom:'110px',left:'20px',right:'20px',background:ink,color:bg,padding:'12px 16px',borderRadius:'12px',fontSize:'13.5px',textAlign:'center',zIndex:30,fontFamily:bodyFont},
+    };
+
+    const v = {};
+    v.eyeIcon = this.icon(s.showPw?'eyeOff':'eye', 18, sub);
+    v.backIcon = this.icon('chevronLeft', 22, ink);
+    v.modeIcon = this.icon(dark?'sun':'moon', 18, ink);
+    v.modeIcon2 = this.icon(dark?'sun':'moon', 18, sub);
+    v.bellIcon = this.icon('bell', 18, ink);
+    v.arrowUpIcon = this.icon('arrowUpRight', 14, success);
+    v.arrowDownIcon = this.icon('arrowDownRight', 14, danger);
+    v.chevronRightSm = this.icon('chevronRight', 16, danger);
+    v.chevronRightSm2 = this.icon('chevronRight', 16, sub);
+    v.searchIcon = this.icon('search', 16, sub);
+    v.closeIcon = this.icon('close', 20, ink);
+    v.trashIcon = this.icon('trash', 18, danger);
+    v.uploadIcon = this.icon('upload', 28, primary);
+    v.uploadIconSm = this.icon('upload', 17, sub);
+    v.checkBig = this.icon('check', 34, success);
+    v.plusIcon = this.icon('plus', 24, '#fff');
+    v.cashIconSm = this.icon('cash', 17, sub);
+    v.lockIconSm = this.icon('lock', 17, sub);
+    v.fingerIconSm = this.icon('fingerprint', 17, sub);
+    v.mailIconSm = this.icon('mail', 17, sub);
+    v.repeatIconSm = this.icon('repeat', 17, sub);
+    v.usersIconSm = this.icon('users', 17, sub);
+    v.logoutIcon = this.icon('logout', 17, danger);
+
+    v.darkToggle = this.toggleStyles(dark, dark);
+    v.lockToggle = this.toggleStyles(dark, s.appLockOn);
+    v.bioToggle = this.toggleStyles(dark, s.bioOn);
+    v.digestToggle = this.toggleStyles(dark, s.digestOn);
+    v.repeatToggle = this.toggleStyles(dark, s.form.repeat);
+    v.splitToggle = this.toggleStyles(dark, s.form.split);
+
+    const navStyle = (name, active)=>{
+      const badge = this.icon(name, 20, active?primary:sub);
+      return {wrap:{}, el:badge, labelStyle:{fontSize:'10.5px',fontWeight:600,color:active?primary:sub}};
+    };
+    v.navHomeIcon = navStyle('home', s.tab==='home');
+    v.navTxIcon = navStyle('list', s.tab==='transactions');
+    v.navBudgetIcon = navStyle('piggy', s.tab==='budgets');
+    v.navSettingsIcon = navStyle('sliders', s.tab==='settings');
+
+    v.expenseTypeStyle = {flex:1,padding:'12px',borderRadius:'12px',border:'none',fontFamily:'inherit',fontWeight:700,fontSize:'14px',cursor:'pointer',background:s.form.type==='expense'?danger:surfaceAlt,color:s.form.type==='expense'?'#fff':sub};
+    v.incomeTypeStyle = {flex:1,padding:'12px',borderRadius:'12px',border:'none',fontFamily:'inherit',fontWeight:700,fontSize:'14px',cursor:'pointer',background:s.form.type==='income'?success:surfaceAlt,color:s.form.type==='income'?'#fff':sub};
+
+    // Home computations
+    const balance = 81879 + s.transactions.reduce((a,t)=>a+(t.type==='income'?t.amount:-t.amount),0);
+    const income = s.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+    const expense = s.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+
+    const catTotals = {};
+    s.transactions.filter(t=>t.type==='expense').forEach(t=>{ catTotals[t.category]=(catTotals[t.category]||0)+t.amount; });
+    const catSpendFull = Object.entries(catTotals).map(([key,amount])=>({key,amount,cat:CATS_BY_KEY[key]||CATS_BY_KEY.other})).sort((a,b)=>b.amount-a.amount);
+    const catSpend = catSpendFull.slice(0,5).map(r=>({
+      label:r.cat.label, amountLabel:this.fmt(r.amount),
+      dotStyle:{width:'9px',height:'9px',borderRadius:'50%',background:r.cat.color,flexShrink:0}
+    }));
+
+    const budgetRows = Object.keys(s.budgets).map(key=>{
+      const cat = CATS_BY_KEY[key];
+      const limit = s.budgets[key];
+      const spent = catTotals[key]||0;
+      const pct = limit>0 ? Math.min(100,(spent/limit)*100) : 0;
+      const over = spent>limit;
+      const badge = this.iconBadge(key,34);
+      return {
+        key, label:cat.label, limitStr:String(limit),
+        subStyle:{fontSize:'12px',color:over?danger:sub,marginTop:'2px'},
+        subLabel:this.fmt(spent)+' of '+this.fmt(limit)+(over?' · over budget':''),
+        iconWrap:badge.wrap, icon:badge.el,
+        fillStyle:{height:'100%',borderRadius:'4px',width:pct+'%',background:over?danger:cat.color},
+        onChangeLimit:(e)=>{ const val=e.target.value.replace(/[^0-9]/g,''); this.setState(st=>({budgets:{...st.budgets,[key]:Number(val||0)}})); }
+      };
+    });
+    const hasOverBudget = budgetRows.some(b=>b.subLabel.includes('over budget'));
+    const overBudgetCat = budgetRows.find(b=>b.subLabel.includes('over budget'));
+    const totalBudgetLimit = Object.values(s.budgets).reduce((a,b)=>a+b,0);
+    const totalBudgetSpent = Object.keys(s.budgets).reduce((a,k)=>a+(catTotals[k]||0),0);
+
+    const txIconFor = (t)=>{ const b = this.iconBadge(t.category,40); return {iconWrap:b.wrap, icon:b.el}; };
+    const allTxSorted = [...s.transactions].sort((a,b)=> b.date.localeCompare(a.date));
+    const mkTxRow = (t)=>{
+      const badge = txIconFor(t);
+      return {
+        id:t.id, description:t.description, category:CATS_BY_KEY[t.category].label,
+        dateLabel:this.fmtDateShort(t.date), isSplit:!!t.split, participants:t.participants,
+        iconWrap:badge.iconWrap, icon:badge.icon,
+        amountStyle:{fontFamily:headFont,fontWeight:700,fontSize:'14px',color:t.type==='income'?success:ink,flexShrink:0},
+        amountLabel:(t.type==='income'?'+':'−')+this.fmt(t.amount),
+        onEdit:()=>this.openAdd(t.id)
+      };
+    };
+    const recentTx = allTxSorted.slice(0,5).map(mkTxRow);
+
+    const q = s.search.trim().toLowerCase();
+    let filtered = allTxSorted.filter(t=> (s.txFilter==='all' || t.type===s.txFilter) && (!q || t.description.toLowerCase().includes(q) || CATS_BY_KEY[t.category].label.toLowerCase().includes(q)));
+    const byDate = {};
+    filtered.forEach(t=>{ (byDate[t.date]=byDate[t.date]||[]).push(t); });
+    const groupedTx = Object.keys(byDate).sort((a,b)=>b.localeCompare(a)).map(date=>({ label:this.fmtDateGroup(date), items: byDate[date].map(mkTxRow) }));
+
+    const txFilters = [
+      {key:'all', label:'All'}, {key:'expense', label:'Expenses'}, {key:'income', label:'Income'}
+    ].map(f=>({
+      label:f.label,
+      style:{padding:'8px 14px',borderRadius:'20px',border:'none',fontSize:'13px',fontWeight:600,cursor:'pointer',fontFamily:bodyFont,background:s.txFilter===f.key?primary:surfaceAlt,color:s.txFilter===f.key?'#fff':sub},
+      onClick:()=>this.setState({txFilter:f.key})
+    }));
+
+    const totalDebt = s.debts.reduce((a,d)=>a+d.balance,0);
+    const debtRows = s.debts.map(d=>{
+      const pct = Math.round(((d.total-d.balance)/d.total)*100);
+      return {
+        creditor:d.creditor, category:d.category, dueLabel:this.fmtDateShort(d.due),
+        balanceLabel:this.fmt(d.balance), pctLabel:pct+'%',
+        fillStyle:{height:'100%',borderRadius:'4px',width:pct+'%',background:primary},
+        onRepay:()=>this.setState({repayFor:d.id, repayAmount:''})
+      };
+    });
+
+    const categoryPicks = CATS.map(c=>{
+      const active = s.form.category===c.key;
+      const badge = this.iconBadge(c.key,34);
+      return {
+        label:c.label, icon: this.icon(this.catIconName(c.key), 17, active?'#fff':c.color),
+        iconWrap:{width:'34px',height:'34px',borderRadius:'10px',background:active?c.color:c.color+'20',display:'flex',alignItems:'center',justifyContent:'center'},
+        pickStyle:{display:'flex',flexDirection:'column',alignItems:'center',padding:'8px 4px',borderRadius:'12px',border:active?'1.5px solid '+c.color:'1.5px solid transparent',background:active?c.color+'12':'transparent',cursor:'pointer'},
+        onPick:()=>this.setForm('category', c.key)
+      };
+    });
+
+    const currencies = ['INR','USD','EUR','GBP'].map(cu=>({
+      label:cu, style:{padding:'6px 10px',borderRadius:'8px',border:'none',fontSize:'12px',fontWeight:700,cursor:'pointer',fontFamily:bodyFont,background:s.currency===cu?primary:surfaceAlt,color:s.currency===cu?'#fff':sub},
+      onClick:()=>this.setState({currency:cu})
+    }));
+
+    const userCategories = s.userCategories.map(key=>{
+      const cat = CATS_BY_KEY[key];
+      return { label:cat.label, chipStyle:{display:'flex',alignItems:'center',padding:'8px 12px',borderRadius:'20px',background:cat.color+'18',color:cat.color,fontSize:'13px',fontWeight:600},
+        onRemove:()=>this.setState(st=>({userCategories: st.userCategories.filter(k=>k!==key)})) };
+    });
+
+    const onbCats = CATS.map(c=>{
+      const active = !!s.onbSelected[c.key];
+      return {
+        label:c.label, icon:this.icon(this.catIconName(c.key),14,active?'#fff':c.color),
+        chipIconWrap:{marginRight:'6px',display:'flex'},
+        chipStyle:{display:'flex',alignItems:'center',padding:'9px 13px',borderRadius:'20px',border:'1.5px solid '+(active?c.color:border),background:active?c.color:surface,color:active?'#fff':ink,fontSize:'13px',fontWeight:600,cursor:'pointer',fontFamily:bodyFont},
+        onToggle:()=>this.setState(st=>({onbSelected:{...st.onbSelected,[c.key]:!st.onbSelected[c.key]}}))
+      };
+    });
+    const personas = [
+      {key:'everyday', title:'Everyday budgeter', desc:'Keep it simple: track spending, stay under budget.'},
+      {key:'power', title:'Power user', desc:'Recurring transactions, tags, detailed breakdowns.'},
+      {key:'shared', title:'Shared expenses', desc:'Split bills and trips with roommates or friends.'},
+    ].map(p=>({
+      title:p.title, desc:p.desc,
+      cardStyle:{textAlign:'left',padding:'16px',borderRadius:'14px',border:s.persona===p.key?'1.5px solid '+primary:'1.5px solid '+border,background:s.persona===p.key?primarySoft:surface,cursor:'pointer',fontFamily:bodyFont},
+      onSelect:()=>this.setState({persona:p.key})
+    }));
+
+    // staged import rows
+    let stagedRows = [];
+    if(s.stagedRows){
+      stagedRows = s.stagedRows.map((r,i)=>({
+        description:r.description, category:CATS_BY_KEY[r.category].label, dateLabel:this.fmtDateShort(r.date),
+        amountLabel:'−'+this.fmt(r.amount),
+        checkStyle:{width:'22px',height:'22px',borderRadius:'6px',border:r.selected?'none':'1.5px solid '+border,background:r.selected?primary:'transparent',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0},
+        checkMark: r.selected ? this.icon('check',13,'#fff',2.4) : null,
+        rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'12px',padding:'10px 6px',borderRadius:'12px',border:'none',background:'transparent',cursor:'pointer',textAlign:'left',fontFamily:bodyFont},
+        onToggle:()=>this.setState(st=>{ const rows=[...st.stagedRows]; rows[i]={...rows[i],selected:!rows[i].selected}; return {stagedRows:rows}; })
+      }));
+    }
+    const selectedStagedCount = s.stagedRows ? s.stagedRows.filter(r=>r.selected).length : 0;
+
+    const editingTx = s.editingId ? s.transactions.find(t=>t.id===s.editingId) : null;
+
+    return {
+      S, v,
+      isLogin: s.screen==='login', isSignup: s.screen==='signup', isOnboarding: s.screen==='onboarding', isApp: s.screen==='app',
+      onbStep0: s.onbStep===0, onbStep1: s.onbStep===1,
+      onbDot1:{width:'28px',height:'4px',borderRadius:'2px',background:primary},
+      onbDot2:{width:'28px',height:'4px',borderRadius:'2px',background:s.onbStep===1?primary:border},
+      onbCats, personas,
+      pwType: s.showPw?'text':'password',
+      authEmail:s.authEmail, authPassword:s.authPassword, authName:s.authName,
+      onAuthEmail:(e)=>this.setState({authEmail:e.target.value}),
+      onAuthPassword:(e)=>this.setState({authPassword:e.target.value}),
+      onAuthName:(e)=>this.setState({authName:e.target.value}),
+      toggleShowPw:()=>this.setState(st=>({showPw:!st.showPw})),
+      noop:()=>{},
+      doLogin:()=>this.setState({screen:'app'}),
+      goLogin:()=>this.setState({screen:'login'}),
+      goSignup:()=>this.setState({screen:'signup'}),
+      goOnboarding:()=>this.setState({screen:'onboarding', onbStep:0}),
+      goOnbStep1:()=>this.setState({onbStep:1}),
+      finishOnboarding:()=>this.setState({screen:'app'}),
+
+      tab:s.tab, isHome:s.tab==='home', isTx:s.tab==='transactions', isBudgets:s.tab==='budgets', isDebts:s.tab==='debts', isSettings:s.tab==='settings',
+      goHome:()=>this.setState({tab:'home'}), goTransactions:()=>this.setState({tab:'transactions'}),
+      goBudgets:()=>this.setState({tab:'budgets'}), goDebts:()=>this.setState({tab:'debts'}), goSettings:()=>this.setState({tab:'settings'}),
+      toggleDark:()=>this.setState(st=>({dark:!st.dark})),
+
+      greeting: (new Date().getHours()<12?'Good morning':'Good afternoon'),
+      userName:s.userName, userEmail:s.userEmail, userInitial:s.userName[0],
+      balanceLabel:this.fmt(balance), incomeLabel:this.fmt(income), expenseLabel:this.fmt(expense),
+      hasOverBudget, overBudgetText: overBudgetCat ? `Over budget on ${overBudgetCat.label}` : '',
+      catSpend, recentTx,
+      totalDebtLabel:this.fmt(totalDebt), debtCountLabel:`${s.debts.length} active debts`,
+
+      search:s.search, onSearch:(e)=>this.setState({search:e.target.value}),
+      txFilters, groupedTx, noResults: groupedTx.length===0,
+
+      totalBudgetLabel:this.fmt(totalBudgetLimit), totalBudgetSub:this.fmt(totalBudgetSpent)+' spent so far this month',
+      budgetRows,
+      debtRows,
+
+      appLockOn:s.appLockOn, toggleLock:()=>this.setState(st=>({appLockOn:!st.appLockOn})),
+      toggleBio:()=>this.setState(st=>({bioOn:!st.bioOn})),
+      digestOn:s.digestOn, toggleDigest:()=>this.setState(st=>({digestOn:!st.digestOn})),
+      currencies, userCategories,
+
+      showAdd:s.showAdd, editingId:s.editingId, notEditing: !s.editingId,
+      addSheetTitle: editingTx ? 'Edit transaction' : 'Add transaction',
+      saveBtnLabel: editingTx ? 'Save changes' : 'Add transaction',
+      form:s.form,
+      onAmount:(e)=>this.setForm('amount', e.target.value.replace(/[^0-9.]/g,'')),
+      onDescription:(e)=>this.setForm('description', e.target.value),
+      onDate:(e)=>this.setForm('date', e.target.value),
+      onParticipants:(e)=>this.setForm('participants', e.target.value),
+      setTypeExpense:()=>this.setForm('type','expense'), setTypeIncome:()=>this.setForm('type','income'),
+      categoryPicks,
+      toggleRepeat:()=>this.setState(st=>({form:{...st.form, repeat:!st.form.repeat}})),
+      toggleSplit:()=>this.setState(st=>({form:{...st.form, split:!st.form.split}})),
+      splitPerPersonLabel: this.fmt((Number(s.form.amount)||0)/(Number(s.form.participants)||1)),
+      openAddNew:()=>this.openAdd(null), closeAdd:()=>this.setState({showAdd:false}),
+      saveTransaction:()=>this.saveTransaction(),
+      deleteEditing:()=>this.deleteEditing(),
+
+      repayFor:s.repayFor, repayAmount:s.repayAmount,
+      repayForLabel: s.repayFor ? `${s.debts.find(d=>d.id===s.repayFor)?.creditor} · balance ${this.fmt(s.debts.find(d=>d.id===s.repayFor)?.balance||0)}` : '',
+      onRepayAmount:(e)=>this.setState({repayAmount:e.target.value.replace(/[^0-9.]/g,'')}),
+      closeRepay:()=>this.setState({repayFor:null}),
+      submitRepay:()=>this.submitRepay(),
+
+      showImport:s.showImport, importIdle:s.importStep==='idle', importUploading:s.importStep==='uploading', importReview:s.importStep==='review', importDone:s.importStep==='done',
+      openImport:()=>this.setState({showImport:true, importStep:'idle'}),
+      closeImport:()=>this.setState({showImport:false}),
+      startUpload:()=>this.startUpload(),
+      stagedRows, stagedCountLabel: s.stagedRows ? `${s.stagedRows.length} transactions` : '',
+      confirmImportLabel: `Add ${selectedStagedCount} transaction${selectedStagedCount===1?'':'s'}`,
+      confirmImport:()=>this.confirmImport(),
+      importedCountLabel: `${this._lastImportedCount||0} transactions`,
+
+      toast:s.toast,
+    };
+  }
+
+  _donutGradient(s){
+    const catTotals = {};
+    s.transactions.filter(t=>t.type==='expense').forEach(t=>{ catTotals[t.category]=(catTotals[t.category]||0)+t.amount; });
+    const rows = Object.entries(catTotals).map(([key,amount])=>({color:(CATS_BY_KEY[key]||CATS_BY_KEY.other).color, amount})).sort((a,b)=>b.amount-a.amount);
+    const total = rows.reduce((a,r)=>a+r.amount,0) || 1;
+    let acc = 0; const stops = [];
+    rows.forEach(r=>{ const start=acc/total*360; acc+=r.amount; const end=acc/total*360; stops.push(`${r.color} ${start}deg ${end}deg`); });
+    return `conic-gradient(${stops.join(',')})`;
+  }
+  _totalBudgetPct(s){
+    const catTotals = {};
+    s.transactions.filter(t=>t.type==='expense').forEach(t=>{ catTotals[t.category]=(catTotals[t.category]||0)+t.amount; });
+    const limit = Object.values(s.budgets).reduce((a,b)=>a+b,0) || 1;
+    const spent = Object.keys(s.budgets).reduce((a,k)=>a+(catTotals[k]||0),0);
+    return Math.min(100, Math.round(spent/limit*100));
+  }
+  openAdd(id){
+    if(id){
+      const t = this.state.transactions.find(x=>x.id===id);
+      this.setState({showAdd:true, editingId:id, form:{amount:String(t.amount), description:t.description, category:t.category, date:t.date, type:t.type, repeat:false, split:!!t.split, participants:t.participants||2}});
+    } else {
+      this.setState({showAdd:true, editingId:null, form:{amount:'', description:'', category:'groceries', date:'2026-08-16', type:'expense', repeat:false, split:false, participants:2}});
+    }
+  }
+  saveTransaction(){
+    const f = this.state.form;
+    const amount = Number(f.amount)||0;
+    if(amount<=0 || !f.description.trim()){ this.showToast('Add an amount and description'); return; }
+    if(this.state.editingId){
+      this.setState(st=>({
+        transactions: st.transactions.map(t=> t.id===st.editingId ? {...t, amount, description:f.description, category:f.category, date:f.date, type:f.type, split:f.split, participants:f.split?Number(f.participants):undefined} : t),
+        showAdd:false
+      }));
+      this.showToast('Transaction updated');
+    } else {
+      const id = 't'+Date.now();
+      this.setState(st=>({
+        transactions: [{id, amount, description:f.description, category:f.category, date:f.date, type:f.type, split:f.split, participants:f.split?Number(f.participants):undefined}, ...st.transactions],
+        showAdd:false
+      }));
+      this.showToast('Transaction added');
+    }
+  }
+  deleteEditing(){
+    this.setState(st=>({ transactions: st.transactions.filter(t=>t.id!==st.editingId), showAdd:false }));
+    this.showToast('Transaction deleted');
+  }
+  submitRepay(){
+    const amount = Number(this.state.repayAmount)||0;
+    if(amount<=0) return;
+    this.setState(st=>({
+      debts: st.debts.map(d=> d.id===st.repayFor ? {...d, balance: Math.max(0, d.balance-amount)} : d),
+      repayFor:null
+    }));
+    this.showToast('Repayment recorded');
+  }
+  startUpload(){
+    this.setState({importStep:'uploading'});
+    setTimeout(()=>{
+      this.setState({importStep:'review', stagedRows:[
+        {description:'AMAZON RETAIL', date:'2026-08-16', amount:1499, category:'shopping', selected:true},
+        {description:'SWIGGY ORDER', date:'2026-08-15', amount:540, category:'dining', selected:true},
+        {description:'IRCTC TICKET', date:'2026-08-14', amount:1200, category:'travel', selected:true},
+        {description:'ATM WDL', date:'2026-08-13', amount:5000, category:'other', selected:false},
+      ]});
+    }, 1200);
+  }
+  confirmImport(){
+    const rows = this.state.stagedRows.filter(r=>r.selected);
+    this._lastImportedCount = rows.length;
+    this.setState(st=>({
+      transactions: [...rows.map((r,i)=>({id:'imp'+Date.now()+i, amount:r.amount, description:r.description, category:r.category, date:r.date, type:'expense'})), ...st.transactions],
+      importStep:'done'
+    }));
+  }
+  showToast(msg){
+    this.setState({toast:msg});
+    setTimeout(()=>this.setState(st=> st.toast===msg ? {toast:null} : null), 2200);
+  }
+}
+</script>
+</body>
+</html>
